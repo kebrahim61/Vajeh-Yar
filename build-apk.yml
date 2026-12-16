@@ -1,0 +1,241 @@
+name: Build VajehYar APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # GitHub's Ubuntu runner already includes Android SDK.
+      # Do not run setup-android here: it was failing while invoking sdkmanager --licenses.
+
+      - name: Create Android project
+        shell: bash
+        run: |
+          set -e
+          mkdir -p app/src/main/java/com/vajehyar/dictionary app/src/main/assets
+          cp index.html app/src/main/assets/index.html
+
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = "VajehYar"
+          include(":app")
+          EOF
+
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.7.3' apply false
+              id 'org.jetbrains.kotlin.android' version '2.0.21' apply false
+          }
+          EOF
+
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          EOF
+
+          cat > app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+          android {
+              namespace 'com.vajehyar.dictionary'
+              compileSdk 35
+              defaultConfig {
+                  applicationId 'com.vajehyar.dictionary'
+                  minSdk 23
+                  targetSdk 35
+                  versionCode 1
+                  versionName '1.0.0'
+              }
+          }
+          EOF
+
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:label="واژه‌یار"
+                  android:usesCleartextTraffic="false">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > app/src/main/java/com/vajehyar/dictionary/MainActivity.kt <<'EOF'
+          package com.vajehyar.dictionary
+
+          import android.app.Activity
+          import android.app.AlertDialog
+          import android.content.Intent
+          import android.database.sqlite.SQLiteDatabase
+          import android.os.Bundle
+          import android.webkit.JavascriptInterface
+          import android.webkit.WebChromeClient
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import android.widget.Toast
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.io.File
+          import java.io.FileOutputStream
+
+          class MainActivity : Activity() {
+              private lateinit var web: WebView
+              private var dbFile: File? = null
+              private val pickCode = 77
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  web = WebView(this)
+                  setContentView(web)
+                  web.settings.javaScriptEnabled = true
+                  web.settings.domStorageEnabled = true
+                  web.webViewClient = WebViewClient()
+                  web.webChromeClient = WebChromeClient()
+                  web.addJavascriptInterface(Bridge(), "DictionaryBridge")
+                  val local = File(filesDir, "dictionary.db")
+                  if (local.exists()) dbFile = local
+                  web.loadUrl("file:///android_asset/index.html")
+                  if (dbFile == null) web.postDelayed({ askForDatabase() }, 600)
+              }
+
+              private fun askForDatabase() {
+                  AlertDialog.Builder(this)
+                      .setTitle("اتصال بانک واژه‌ها")
+                      .setMessage("برای استفاده آفلاین، فایل dictionary.db را انتخاب کنید.")
+                      .setCancelable(false)
+                      .setPositiveButton("انتخاب فایل") { _, _ ->
+                          val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                              addCategory(Intent.CATEGORY_OPENABLE)
+                              type = "*/*"
+                          }
+                          startActivityForResult(i, pickCode)
+                      }
+                      .setNegativeButton("بعداً") { _, _ -> }
+                      .show()
+              }
+
+              @Deprecated("Deprecated in Android API")
+              override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+                  super.onActivityResult(requestCode, resultCode, data)
+                  if (requestCode == pickCode && resultCode == RESULT_OK) {
+                      val uri = data?.data ?: return
+                      try {
+                          val target = File(filesDir, "dictionary.db")
+                          contentResolver.openInputStream(uri).use { input ->
+                              requireNotNull(input) { "فایل قابل خواندن نیست" }
+                              FileOutputStream(target).use { output -> input.copyTo(output) }
+                          }
+                          val test = SQLiteDatabase.openDatabase(target.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+                          val c = test.rawQuery("PRAGMA table_info(words)", null)
+                          val cols = mutableSetOf<String>()
+                          while (c.moveToNext()) cols.add(c.getString(1))
+                          c.close()
+                          test.close()
+                          require(cols.containsAll(listOf("english", "persian"))) { "ساختار دیتابیس معتبر نیست." }
+                          dbFile = target
+                          Toast.makeText(this, "بانک واژه‌ها با موفقیت متصل شد.", Toast.LENGTH_LONG).show()
+                          web.reload()
+                      } catch (e: Exception) {
+                          Toast.makeText(this, "خطا: ${e.message}", Toast.LENGTH_LONG).show()
+                          askForDatabase()
+                      }
+                  }
+              }
+
+              inner class Bridge {
+                  @JavascriptInterface
+                  fun search(q: String, dir: String): String {
+                      val db = openDb() ?: return "[]"
+                      val isFa = dir == "fa-en"
+                      val sql = if (isFa)
+                          "SELECT english, COALESCE(pos,''), persian FROM words WHERE persian LIKE ? LIMIT 100"
+                      else
+                          "SELECT english, COALESCE(pos,''), persian FROM words WHERE english LIKE ? COLLATE NOCASE LIMIT 100"
+                      val arr = JSONArray()
+                      db.rawQuery(sql, arrayOf("%$q%")).use { c ->
+                          while (c.moveToNext()) {
+                              arr.put(JSONObject().put("english", c.getString(0) ?: "")
+                                  .put("pos", c.getString(1) ?: "")
+                                  .put("persian", c.getString(2) ?: ""))
+                          }
+                      }
+                      db.close()
+                      return arr.toString()
+                  }
+
+                  @JavascriptInterface
+                  fun listByLetter(letter: String, lang: String): String {
+                      val db = openDb() ?: return "[]"
+                      val column = if (lang == "fa-en") "persian" else "english"
+                      val arr = JSONArray()
+                      db.rawQuery(
+                          "SELECT DISTINCT $column FROM words WHERE $column LIKE ? ORDER BY $column LIMIT 500",
+                          arrayOf("$letter%")
+                      ).use { c -> while (c.moveToNext()) arr.put(c.getString(0) ?: "") }
+                      db.close()
+                      return arr.toString()
+                  }
+              }
+
+              private fun openDb(): SQLiteDatabase? {
+                  val f = dbFile ?: File(filesDir, "dictionary.db").takeIf { it.exists() }?.also { dbFile = it }
+                  return try {
+                      if (f != null) SQLiteDatabase.openDatabase(f.absolutePath, null, SQLiteDatabase.OPEN_READONLY) else null
+                  } catch (_: Exception) {
+                      null
+                  }
+              }
+          }
+          EOF
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Check Android SDK packages
+        run: |
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -d "$ANDROID_HOME/build-tools/35.0.0"
+
+      - name: Build APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VajehYar-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
