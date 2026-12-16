@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6757d9">
+<title>واژه‌یار | نسخه 1.2.0</title>
+<style>
+:root{--ink:#29344d;--muted:#7c879b;--purple:#6858d8;--cyan:#36b9c8;--bg:#f5f7fd;--line:#e6e9f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+.hero{padding:26px 18px 35px;color:white;background:linear-gradient(130deg,#5142c1,#7969e8 55%,#35b9c4);border-radius:0 0 28px 28px}
+.wrap{max-width:720px;margin:auto}.brand{display:flex;align-items:center;gap:13px}
+.logo{width:54px;height:54px;border-radius:18px;background:#ffffff28;border:1px solid #ffffff66;display:grid;place-items:center;font-size:19px;font-weight:bold}
+h1{font-size:21px;margin:0 0 5px}.tag{font-size:12px;opacity:.9}
+.version{display:inline-block;margin-top:12px;padding:5px 11px;border:1px solid #ffffff66;border-radius:20px;background:#ffffff22;font-size:10px}
+main{max-width:720px;margin:-15px auto 0;padding:0 14px 28px}
+.card{background:white;border:1px solid #edf0f6;border-radius:20px;padding:17px;margin-bottom:14px;box-shadow:0 10px 28px #30376b10}
+.title{font-size:14px;font-weight:bold;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.ico{width:27px;height:27px;border-radius:9px;background:#f0edff;color:var(--purple);display:grid;place-items:center}
+label{display:block;font-size:12px;font-weight:bold;color:#59657b;margin:0 0 8px}
+input,select,button{font-family:inherit}
+input,select{width:100%;height:51px;border:1px solid var(--line);border-radius:13px;background:#fbfcff;color:var(--ink);padding:0 13px;font-size:14px;outline:none}
+input:focus,select:focus{border-color:#9b91ed;box-shadow:0 0 0 3px #eeeaff}
+#query{height:64px;font-size:19px;background:white;border:2px solid #e3dfff}
+#query::placeholder{font-size:14px;color:#a5adbd}
+button{cursor:pointer}
+.search{width:100%;height:52px;margin-top:10px;border:0;border-radius:13px;background:linear-gradient(100deg,#6757d9,#9275e9);color:white;font-size:15px;font-weight:bold;box-shadow:0 7px 15px #6757d933}
+.help{font-size:11px;color:var(--muted);line-height:1.9;margin-top:9px}
+.browse{background:linear-gradient(145deg,#fff,#fbfaff)}
+.grid{display:grid;grid-template-columns:1fr;gap:13px}
+.selectbox{position:relative}
+.selectbox:after{content:"⌄";position:absolute;left:14px;top:10px;color:var(--purple);font-size:20px;pointer-events:none}
+.selectbox select{appearance:none;padding-left:38px}
+#letter{font-size:17px;font-weight:bold;text-align:center;color:var(--purple)}
+.status{margin-top:11px;padding:10px 12px;background:#f2f8ff;border-radius:11px;color:#6d7890;font-size:11px;line-height:1.8}
+.results-head{display:flex;justify-content:space-between;align-items:center;margin:20px 4px 10px}
+.results-head h2{font-size:14px;margin:0}.count{font-size:11px;color:var(--muted)}
+.result{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:10px}
+.wordrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.word{direction:ltr;text-align:left;font-size:19px;font-weight:bold;overflow-wrap:anywhere}
+.badge{font-size:10px;padding:5px 9px;border-radius:20px;background:#dff8ef;color:#168663;white-space:nowrap}
+.meaning{border-top:1px solid #eef0f5;padding-top:10px;margin-top:10px;font-size:14px;line-height:2}
+.pos{display:inline-block;margin-right:7px;padding:2px 7px;border-radius:6px;background:#fff0df;color:#b2762d;font-size:10px}
+.empty{text-align:center;padding:27px 15px;color:var(--muted);font-size:12px;line-height:2}
+.recent-head{display:flex;justify-content:space-between;align-items:center}
+.small{border:0;background:#f0edff;color:var(--purple);padding:7px 10px;border-radius:9px;font-size:10px}
+.recent-items{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--line);background:#fafaff;border-radius:20px;padding:7px 11px;color:#5e6680;font-size:11px}
+footer{text-align:center;color:#9aa3b4;font-size:10px;padding:15px}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1.5fr;align-items:end}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+ <div class="brand"><div class="logo">A↔ف</div><div><h1>واژه‌یار</h1><div class="tag">فرهنگ لغت انگلیسی ↔ فارسی</div></div></div>
+ <div class="version">نسخه 1.2.0</div>
+</div></header>
+<main>
+ <section class="card">
+  <h2 class="title"><span class="ico">⌕</span> جست‌وجوی واژه</h2>
+  <label for="direction">جهت ترجمه</label>
+  <select id="direction">
+   <option value="auto">تشخیص خودکار زبان</option>
+   <option value="en-fa">انگلیسی به فارسی</option>
+   <option value="fa-en">فارسی به انگلیسی</option>
+  </select>
+  <label for="query" style="margin-top:14px">واژه یا عبارت موردنظر</label>
+  <input id="query" type="search" placeholder="واژه را اینجا بنویسید…" autocomplete="off">
+  <button class="search" id="searchBtn">جست‌وجو</button>
+  <div class="help">واژه انگلیسی یا فارسی را وارد کنید؛ زبان ورودی در حالت خودکار تشخیص داده می‌شود.</div>
+ </section>
+
+ <section class="card browse">
+  <h2 class="title"><span class="ico" style="background:#e2f8f5;color:#159b8c">☷</span> مرور واژه‌ها بر اساس حروف الفبا</h2>
+  <div class="grid">
+   <div><label for="alphabetLanguage">زبان فهرست</label><div class="selectbox">
+    <select id="alphabetLanguage"><option value="en-fa">انگلیسی</option><option value="fa-en">فارسی</option></select>
+   </div></div>
+   <div><label for="letter">انتخاب حرف الفبا</label><div class="selectbox">
+    <select id="letter"><option value="">ابتدا زبان را انتخاب کنید</option></select>
+   </div></div>
+  </div>
+  <label for="words" style="margin-top:14px">فهرست واژه‌های این حرف</label>
+  <div class="selectbox"><select id="words"><option value="">ابتدا یک حرف انتخاب کنید</option></select></div>
+  <div class="status" id="alphabetStatus">پس از اتصال بانک، واژه‌های هر حرف در این فهرست کشویی نمایش داده می‌شوند.</div>
+ </section>
+
+ <section class="card" id="recentPanel" style="display:none">
+  <div class="recent-head"><h2 class="title" style="margin:0">جست‌وجوهای اخیر</h2><button class="small" id="clearRecent">پاک‌کردن</button></div>
+  <div class="recent-items" id="recentList"></div>
+ </section>
+ <div class="results-head"><h2>نتایج جست‌وجو</h2><span class="count" id="count"></span></div>
+ <section id="results"><div class="card empty">✦<br>نتایج جست‌وجو در این قسمت نمایش داده می‌شوند.</div></section>
+ <footer>واژه‌یار • نسخه رابط کاربری 1.2.0</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), queryEl=$("query");
+const EN="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const FA=["آ","ا","ب","پ","ت","ث","ج","چ","ح","خ","د","ذ","ر","ز","ژ","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ک","گ","ل","م","ن","و","ه","ی"];
+let recent=[];
+try{recent=JSON.parse(localStorage.getItem("vajehyar_recent")||"[]")}catch(e){}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function detected(s){return /[\u0600-\u06FF]/.test(s)?"fa-en":"en-fa"}
+function fillLetters(){
+ const letters=$("alphabetLanguage").value==="fa-en"?FA:EN;
+ $("letter").innerHTML='<option value="">انتخاب حرف…</option>';
+ letters.forEach(ch=>$("letter").add(new Option(ch,ch)));
+ $("words").innerHTML='<option value="">ابتدا یک حرف انتخاب کنید</option>';
+ $("alphabetStatus").textContent="یک حرف را از فهرست کشویی انتخاب کنید.";
+}
+async function loadWords(){
+ const letter=$("letter").value,lang=$("alphabetLanguage").value,list=$("words"),status=$("alphabetStatus");
+ list.innerHTML='<option value="">در حال بارگذاری…</option>';
+ if(!letter){list.innerHTML='<option value="">ابتدا یک حرف انتخاب کنید</option>';return}
+ if(!window.DictionaryBridge||typeof window.DictionaryBridge.listByLetter!=="function"){
+  list.innerHTML='<option value="">پس از اتصال بانک نمایش داده می‌شود</option>';
+  status.textContent="حرف "+letter+" انتخاب شد؛ نمایش واژه‌های واقعی پس از اتصال بانک SQLite فعال می‌شود.";return;
+ }
+ status.textContent="در حال دریافت واژه‌ها…";
+ try{
+  const raw=await Promise.resolve(window.DictionaryBridge.listByLetter(letter,lang));
+  const rows=typeof raw==="string"?JSON.parse(raw):raw;list.innerHTML="";
+  if(!Array.isArray(rows)||!rows.length){list.add(new Option("واژه‌ای پیدا نشد",""));status.textContent="برای این حرف واژه‌ای ثبت نشده است.";return}
+  list.add(new Option("انتخاب از میان "+rows.length+" واژه…",""));
+  rows.forEach(item=>{const w=typeof item==="string"?item:(item.word??item.english??item.persian??"");if(w)list.add(new Option(w,w))});
+  status.textContent=rows.length+" واژه در فهرست قرار گرفت.";
+ }catch(e){list.innerHTML='<option value="">خطا در دریافت فهرست</option>';status.textContent="خطا: "+e.message}
+}
+function message(s){$("results").innerHTML='<div class="card empty">✦<br>'+esc(s)+'</div>';$("count").textContent=""}
+function render(rows){
+ if(!Array.isArray(rows)||!rows.length){message("برای این عبارت نتیجه‌ای پیدا نشد.");return}
+ $("results").innerHTML="";
+ rows.forEach(r=>{
+  const en=r.english??r[0]??"",pos=r.pos??r[1]??"",fa=r.persian??r[2]??"";
+  const el=document.createElement("article");el.className="result";
+  el.innerHTML='<div class="wordrow"><div class="word">'+esc(en)+'</div><span class="badge">English</span></div><div class="meaning">'+esc(fa)+(pos?'<span class="pos">'+esc(pos)+'</span>':"")+'</div>';
+  $("results").appendChild(el);
+ });
+ $("count").textContent=rows.length+" نتیجه";
+}
+function renderRecent(){
+ const panel=$("recentPanel"),list=$("recentList");panel.style.display=recent.length?"block":"none";list.innerHTML="";
+ recent.forEach(w=>{const b=document.createElement("button");b.className="chip";b.textContent=w;b.onclick=()=>{queryEl.value=w;search()};list.appendChild(b)});
+}
+function addRecent(w){recent=[w,...recent.filter(x=>x!==w)].slice(0,7);try{localStorage.setItem("vajehyar_recent",JSON.stringify(recent))}catch(e){}renderRecent()}
+async function search(){
+ const q=queryEl.value.trim();if(!q){message("لطفاً یک واژه وارد کنید.");queryEl.focus();return}
+ const dir=$("direction").value==="auto"?detected(q):$("direction").value;addRecent(q);
+ if(!window.DictionaryBridge||typeof window.DictionaryBridge.search!=="function"){message("رابط آماده است؛ اتصال بانک SQLite در مرحله بعد انجام می‌شود.");return}
+ try{const raw=await Promise.resolve(window.DictionaryBridge.search(q,dir));render(typeof raw==="string"?JSON.parse(raw):raw)}
+ catch(e){message("در جست‌وجو خطایی رخ داد: "+e.message)}
+}
+$("alphabetLanguage").addEventListener("change",fillLetters);
+$("letter").addEventListener("change",loadWords);
+$("words").addEventListener("change",()=>{const w=$("words").value;if(w){queryEl.value=w;$("direction").value=$("alphabetLanguage").value;search()}});
+$("searchBtn").addEventListener("click",search);
+queryEl.addEventListener("keydown",e=>{if(e.key==="Enter")search()});
+$("clearRecent").addEventListener("click",()=>{recent=[];try{localStorage.removeItem("vajehyar_recent")}catch(e){}renderRecent()});
+fillLetters();renderRecent();
+</script>
+</body></html>
